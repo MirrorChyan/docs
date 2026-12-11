@@ -26,7 +26,7 @@ GET https://mirrorchyan.com/api/resources/{res_id}/latest
 | --- | --- | --- | --- |
 | `res_id` | path | 必填 | 官方分配的资源 ID（RID） |
 | `current_version` | query | 按包型 | ZIP 增量更新传当前本地版本，与上传版本名保持同一格式，如统一带 `v`；请求完整包时留空，APK / EXE 安装包留空 |
-| `cdk` | query | 可选 | 用户 CDK；未填写时不传，仍可检查版本 |
+| `cdk` | query | 始终传入，值可为空 | 已填写时传入用户的 CDK，未填写时传 `cdk=` |
 | `os` | query | 按资源配置 | 常用规范值：`windows`、`linux`、`darwin`、`android`；不区分系统时不传 |
 | `arch` | query | 按资源配置 | 常用规范值：`386`、`amd64`、`arm`、`arm64`；不区分架构时不传 |
 | `channel` | query | 可选 | `stable`（默认）、`beta`、`alpha`，按项目发布约定选择 |
@@ -71,7 +71,7 @@ GET https://mirrorchyan.com/api/resources/{res_id}/latest
 
 ```mermaid
 flowchart TD
-    A[启动或手动检查更新] --> B[调用 Mirror酱 API]
+    A[启动或手动检查更新] --> B[携带 cdk 调用一次版本接口]
     B --> C{请求成功且 code 为 0？}
     C -->|否| D[提示对应错误并保留其他更新入口]
     C -->|是| E{目标版本比本地版本新？}
@@ -92,6 +92,10 @@ flowchart TD
 
 ## 下载与安装
 
+每个 CDK 每天可用的下载次数有限。仅检查版本不会扣减次数；只有向 API 请求下载 URL 时才会扣减。每次检查更新只调用一次 `/latest`，始终传入 `cdk` 参数。客户端从同一响应读取 `version_name`；如需更新且响应包含 `url`，直接使用该地址下载。
+
+请使用单连接下载，并关闭下载器的多线程和分片下载功能。若下载器为多个线程或分片分别请求下载 URL，每次请求都会扣减次数，可能很快耗尽当日额度。Mirror酱 CDN 提供充足的单连接带宽，通常足以跑满家庭宽带，无需通过并发连接提速。
+
 先按接入方案确认包型：ZIP 资源可使用 `current_version` 选择可用增量包，留空则请求完整包；APK、EXE 等安装包始终按完整包下载安装，不进入 `changes.json` 的解压覆盖流程。
 
 1. 从响应中的 `url` 下载，支持 HTTP 重定向。下载失败时检查 HTTP 状态；有 JSON 错误体时解析 `code` / `msg`，否则显示可重试的下载失败提示。
@@ -106,7 +110,7 @@ flowchart TD
 
 使用官方确认的资源、版本和测试信息完成以下检查，包型相关项按项目实际情况验证，CDK 和 Token 不写入测试记录：
 
-- [ ] 不填 CDK：成功获取版本信息；有更新但无 `url` 时，可以使用原有下载源。
+- [ ] 未填写 CDK：请求包含 `cdk=`，仍能成功获取版本信息；有更新但无 `url` 时，可以使用原有下载源。
 - [ ] 有效 CDK + 真实旧版本：能下载、校验并完成更新。
 - [ ] 已是最新版本或本地版本更高：不重复更新，不自动降级。
 - [ ] 错误 / 过期 CDK：提示原因，用户仍能选择其他更新渠道。
