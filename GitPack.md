@@ -69,7 +69,7 @@ current_version = datetime.fromtimestamp(timestamp, timezone.utc).strftime("%Y%m
 GET https://mirrorchyan.com/api/resources/YOUR_PACK_RID/latest?current_version=20261116083000&channel=stable&cdk=YOUR_CDK
 ```
 
-当前还没有仓库 / HEAD，或需要完整快照时，省略或留空 `current_version`。未填写 CDK 时仍可检查版本；下载需要适用于该资源的有效 CDK。
+当前还没有仓库 / HEAD，或需要完整快照时，省略或留空 `current_version`。未填写 CDK 时传 `cdk=`，仍可检查版本。使用有效 CDK 且有可用更新时，直接使用同一响应中的 `url` 下载。
 
 同时检查 HTTP 状态和 JSON 的 `code`；成功时 `code` 为 `0`，从 `data` 读取：
 
