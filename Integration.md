@@ -2,14 +2,12 @@
 
 [返回首页](./README.md) · [快速开始](./QuickStart.md) · [完整 API 文档](https://apifox.com/apidoc/shared-ffdc8453-597d-4ba6-bd3c-5e375c10c789/253583257e0)
 
-本页适用于有自己界面和更新代码的客户端。通用 GUI 项目可直接使用[配置接入](./QuickStart.md#通用-gui-项目)，无需重复实现更新器。
-
-我们会随接入 PR 或交付说明提供 RID、发布包与平台映射、请求 URL 示例。按[快速开始](./QuickStart.md#自研客户端)使用示例确认响应后，再将下列流程接入客户端；具体交互可按项目调整。
+先用接入 PR 中的示例[查一次版本](./QuickStart.md#自研客户端)。下文介绍如何把检查、下载和安装接入现有客户端。使用 MXU 等[通用 GUI](./QuickStart.md#通用-gui-项目)的项目可直接验证内置更新功能。
 
 ## 设置项
 
 - 提供 CDK 输入框，掩码显示，允许用户留空。
-- 提供 [Mirror酱](https://mirrorchyan.com)网页入口，可通过 `source` 记录[来源](./README.md#付费源)。
+- 提供 [Mirror 酱](https://mirrorchyan.com)网页入口，可通过 `source` 记录[来源](#来源统计)。
 - 复用项目已有的设置存储；避免 CDK 明文进入日志、配置导出、遥测或崩溃报告。
 
 CDK 通过 query 参数发送，记录 HTTP 日志时需要脱敏，不能输出完整请求 URL。上传 Token 仅保存在 CI 的 secret 中，不放入客户端。
@@ -17,8 +15,10 @@ CDK 通过 query 参数发送，记录 HTTP 日志时需要脱敏，不能输出
 ## API 接口
 
 ```text
-GET https://mirrorchyan.com/api/resources/{res_id}/latest
+GET https://mirrorchyan.com/api/resources/{res_id}/latest?current_version=&cdk=
 ```
+
+每次检查更新只调用一次 `/latest`。从同一响应读取版本号和可用的下载地址。
 
 ### 请求参数
 
@@ -27,8 +27,8 @@ GET https://mirrorchyan.com/api/resources/{res_id}/latest
 | `res_id` | path | 必填 | 官方分配的资源 ID（RID） |
 | `current_version` | query | 按包型 | ZIP 增量更新传当前本地版本，与上传版本名保持同一格式，如统一带 `v`；请求完整包时留空，APK / EXE 安装包留空 |
 | `cdk` | query | 始终传入，值可为空 | 已填写时传入用户的 CDK，未填写时传 `cdk=` |
-| `os` | query | 按资源配置 | 常用规范值：`windows`、`linux`、`darwin`、`android`；不区分系统时不传 |
-| `arch` | query | 按资源配置 | 常用规范值：`386`、`amd64`、`arm`、`arm64`；不区分架构时不传 |
+| `os` | query | 按资源配置 | 如 `windows`（`win`）、`linux`、`darwin`（`macos`）、`android`。不区分系统时留空或省略 |
+| `arch` | query | 按资源配置 | 如 `386`、`amd64`（`x64`、`x86_64`）、`arm`、`arm64`（`aarch64`）。不区分架构时留空或省略 |
 | `channel` | query | 可选 | `stable`（默认）、`beta`、`alpha`，按项目发布约定选择 |
 | `user_agent` | query | 可选 | 客户端来源标识，如 `myapp_desktop`；`mirrorchyan_web` 为保留值 |
 
@@ -86,25 +86,21 @@ flowchart TD
 
 1. 异步检查，设置合理的超时；失败不应阻塞启动或导致崩溃。启动时和用户手动操作时检查即可，避免高频轮询。
 2. 按项目的版本规则比较。使用 [SemVer](https://semver.org/lang/zh-CN/) 时处理 `v` 前缀和预发布版本，不要直接比较字符串大小，也不要把不相等一律视为升级。
-3. 有新版本但没有 `url` 时，使用项目原有下载源，并允许用户填写 CDK 使用 Mirror酱 下载。
+3. 有新版本但没有 `url` 时，使用项目原有下载源，并允许用户填写 CDK 使用 Mirror 酱下载。
 4. CDK 错误时给出[明确提示](./ErrorCode.md)，允许用户修正或选择其他更新渠道；网络失败时可回退到项目已有更新机制。
 5. 当前平台或通道无包（8001）时，提示「当前平台暂无可用更新」，保留其他更新入口；开发阶段按 [FAQ](./FAQ.md#返回-404code-8001怎么排查)排查。
 
 ## 下载与安装
 
-每个 CDK 每天可用的下载次数有限。仅检查版本不会扣减次数；只有向 API 请求下载 URL 时才会扣减。每次检查更新只调用一次 `/latest`，始终传入 `cdk` 参数。客户端从同一响应读取 `version_name`；如需更新且响应包含 `url`，直接使用该地址下载。
-
-请使用单连接下载，并关闭下载器的多线程和分片下载功能。若下载器为多个线程或分片分别请求下载 URL，每次请求都会扣减次数，可能很快耗尽当日额度。Mirror酱 CDN 提供充足的单连接带宽，通常足以跑满家庭宽带，无需通过并发连接提速。
-
-先按接入方案确认包型：ZIP 资源可使用 `current_version` 选择可用增量包，留空则请求完整包；APK、EXE 等安装包始终按完整包下载安装，不进入 `changes.json` 的解压覆盖流程。
+**用响应中的 `url` 单连接下载，关闭多线程和分片下载。** 每个 CDK 每天的下载次数有限。只有向 API 请求下载地址时才会扣减次数，单纯检查版本不扣次数。为每个线程或分片单独申请地址会快速耗尽额度。
 
 1. 从响应中的 `url` 下载，支持 HTTP 重定向。下载失败时检查 HTTP 状态；有 JSON 错误体时解析 `code` / `msg`，否则显示可重试的下载失败提示。
-2. 使用本次响应中的 `sha256` 校验下载包，失败则丢弃，不执行安装。不要把其他来源的包与 Mirror酱 返回的哈希混用。
+2. 使用本次响应中的 `sha256` 校验下载包，失败则丢弃，不执行安装。不要把其他来源的包与 Mirror 酱返回的哈希混用。
 3. 链接过期时重新请求版本接口获取地址，避免反复重试同一失效链接。
 4. ZIP 等归档包先解压到临时目录，在写入每个条目前校验目标路径和链接，再校验 `changes.json`，之后才修改安装目录。完整归档包按项目原有策略安装；增量包按[增量更新指南](./Incremental.md)处理删除项和覆盖文件。APK、EXE 则交给对应的安装流程。
 5. 在更新成功后记录新版本。若增量更新中断导致目录混有新旧文件，应恢复完整旧版本，或改用干净的全量安装恢复，不能仅保留旧版本号后继续叠加增量包。
 
-资源版本命中并不保证一定返回增量包，客户端始终以本次响应的 `update_type` 为准。程序正在运行时，使用项目已有的更新进程或退出后替换方案，不要假设被占用文件总能删除或重命名。
+即使传了 `current_version`，服务端也可能返回全量包。按本次响应的 `update_type` 安装。程序正在运行时，使用项目已有的更新进程或退出后替换方案，不要假设被占用文件总能删除或重命名。
 
 ## 上线前验收
 
@@ -122,4 +118,13 @@ flowchart TD
 - [ ] APK / EXE 更新：完整安装包可以交给对应安装流程，无需处理增量删除项。
 - [ ] 日志、配置导出和崩溃报告中不包含 CDK、上传 Token 或完整下载链接。
 
-基本流程通过后，再按需配置[来源统计](./README.md#来源统计)。后续发版使用接入 PR 中已适配的[自动化上传](./README.md#自动化上传)。
+## 来源统计
+
+[开发者后台](https://mirrorchyan.com/zh/dashboard)可查看检查更新量、下载量和按 IP 去重估算的日活。若想区分不同客户端或推广入口，可选填以下参数。
+
+| 后台指标 | 参数放在哪里 | 示例 |
+| --- | --- | --- |
+| 签到源 | 在 `/latest` 的查询参数中标识用户在哪个客户端使用 CDK | `user_agent=myapp_desktop` |
+| 付费源 | 在官网链接中标识用户从哪个入口访问并付费 | `https://mirrorchyan.com?source=myapp_settings` |
+
+同一入口保持命名一致。请将 `user_agent` 放在 URL 中，HTTP 的 `User-Agent` 请求头不参与这项统计。`mirrorchyan_web` 留给官网下载页使用。
