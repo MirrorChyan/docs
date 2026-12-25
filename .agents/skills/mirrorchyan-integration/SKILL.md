@@ -45,7 +45,7 @@ description: 为应用接入 Mirror酱（MirrorChyan）更新分发服务。优�
 
 - GUI 的版本来源、平台参数和更新范围以实际使用版本为准，不能一律视为只更新资源。APK 项目需整体重新出包，不能套用桌面 ZIP 的解压覆盖流程，见 [MaaFwApp 接入文档](https://github.com/Aliothmoon/MaaFwApp/blob/main/INTEGRATION.md)。
 - 同时发布多个通用 GUI 的版本时，每个 GUI 需要单独的资源
-  ID，见 [FAQ.md](https://github.com/MirrorChyan/docs/blob/main/FAQ.md)。ZIP 与 APK / EXE 安装包也需使用不同 RID，由官方按包型及用途划分。
+  ID，见 [FAQ.md](https://github.com/MirrorChyan/docs/blob/main/FAQ.md)。同一产品在不同系统或架构上分发 ZIP 和 APK / EXE 时可以共用 RID，按接入 PR 的映射配置。
 - `mirrorchyan_multiplatform` 必须与实际上传方式一致，否则检查更新会返回
   404，见 [返回 404（code 8001）时的排查](#返回-404code-8001时的排查)。
 - 字段以协议文档和对应 GUI 的文档为准，如有出入以它们为准。
