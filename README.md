@@ -24,6 +24,7 @@
 | 你的项目 | 需要做什么 |
 | --- | --- |
 | 只想提供高速下载 | 把项目下载页链接放到 README 或 Release 即可，无需改客户端 |
+| 发布 iOS 应用 | [同步 IPA，提供订阅源](./iOS.md)，用户可以在 AltStore、SideStore 或 Feather 里更新 |
 | 使用 MXU、MFAAvalonia 等已支持的 GUI | [核对配置，试一次更新](./QuickStart.md#通用-gui-项目)，无需另写更新器 |
 | 自己开发客户端 | [先查一次版本](./QuickStart.md#自研客户端)，在现有界面加上下载入口，再按需接入[自动安装](./Integration.md#下载与安装) |
 
@@ -39,4 +40,4 @@ npx skills add MirrorChyan/docs
 
 ## 开发参考
 
-[快速开始](./QuickStart.md) · [客户端集成](./Integration.md) · [完整 API](https://apifox.com/apidoc/shared-ffdc8453-597d-4ba6-bd3c-5e375c10c789/253583257e0) · [Git Pack 源码更新](./GitPack.md) · [来源统计](./Integration.md#来源统计) · [常见问题](./FAQ.md) · [错误代码表](./ErrorCode.md)
+[快速开始](./QuickStart.md) · [客户端集成](./Integration.md) · [完整 API](https://apifox.com/apidoc/shared-ffdc8453-597d-4ba6-bd3c-5e375c10c789/253583257e0) · [iOS 订阅源](./iOS.md) · [Git Pack 源码更新](./GitPack.md) · [来源统计](./Integration.md#来源统计) · [常见问题](./FAQ.md) · [错误代码表](./ErrorCode.md)
