@@ -39,4 +39,4 @@ npx skills add MirrorChyan/docs
 
 ## 开发参考
 
-[快速开始](./QuickStart.md) · [客户端集成](./Integration.md) · [完整 API](https://apifox.com/apidoc/shared-ffdc8453-597d-4ba6-bd3c-5e375c10c789/253583257e0) · [Git Pack 源码更新](./GitPack.md) · [来源统计](./Integration.md#来源统计) · [常见问题](./FAQ.md) · [错误代码表](./ErrorCode.md)
+[快速开始](./QuickStart.md) · [客户端集成](./Integration.md) · [完整 API](https://apifox.com/apidoc/shared-ffdc8453-597d-4ba6-bd3c-5e375c10c789/253583257e0) · [iOS 订阅源](./iOS.md) · [Git Pack 源码更新](./GitPack.md) · [来源统计](./Integration.md#来源统计) · [常见问题](./FAQ.md) · [错误代码表](./ErrorCode.md)
