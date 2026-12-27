@@ -24,7 +24,6 @@
 | 你的项目 | 需要做什么 |
 | --- | --- |
 | 只想提供高速下载 | 把项目下载页链接放到 README 或 Release 即可，无需改客户端 |
-| 发布 iOS 应用 | [提供订阅链接](./iOS.md)，用户可以在 AltStore、SideStore 或 Feather 里更新 |
 | 使用 MXU、MFAAvalonia 等已支持的 GUI | [核对配置，试一次更新](./QuickStart.md#通用-gui-项目)，无需另写更新器 |
 | 自己开发客户端 | [先查一次版本](./QuickStart.md#自研客户端)，在现有界面加上下载入口，再按需接入[自动安装](./Integration.md#下载与安装) |
 
