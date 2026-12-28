@@ -17,7 +17,7 @@ description: 为应用接入或排查 Mirror 酱（MirrorChyan）更新。用于
 
 接入后项目都会上架官网。若只需添加下载入口，使用项目下载页链接，保留原有渠道，无需改客户端。修改官网简介、Logo 等信息请联系项目接入 QQ。
 
-在 README、Release 或项目官网[分享项目下载页](https://github.com/MirrorChyan/docs/blob/main/1.%20快速开始.md#分享项目下载页)时，保留 `rid` 等原有参数，为每个入口设置固定的 `source`。已有 `source` 时沿用。
+在 README、Release 或项目官网分享项目下载页时，保留 `rid` 等原有参数，按入口设置固定的 [`source`](https://github.com/MirrorChyan/docs/blob/main/2.%20自研客户端集成指南.md#来源统计)。已有 `source` 时沿用。
 
 ### 已支持的通用 GUI
 
