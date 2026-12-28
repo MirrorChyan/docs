@@ -1,47 +1,24 @@
 # 常见问题
 
-## 接入与使用
-
-### 接入费用和合作方式如何确认？
-
-开发者免费接入。用户可以继续从 GitHub 免费下载，也可以付费订阅 Mirror 酱的加速服务。我们会把部分订阅收入分给开发者。具体合作方式可以和**项目接入 QQ 1751971337** 聊聊。
-
-### 还没拿到 RID，怎么开始？
-
-把 GitHub 仓库地址发给我们就好。我们会分配资源 ID（RID），在接入 PR 里列出每个包的 RID 和平台参数。直接用对应包的那一行，无需根据仓库名猜测。
-
-### 接入后会自动加入官网项目列表吗？
-
-会。所有接入项目都会上架官网的[应用一览](https://mirrorchyan.com/zh/projects)，无需单独申请。想修改名称、简介、Logo 或下载选项，把项目页面和要改的内容发给项目接入 QQ 即可。
-
 ## 上传与多平台发布
-
-### 如何设置仓库的 MirrorChyanUploadToken？
-
-在自己的 GitHub 仓库打开 `Settings` → `Secrets and variables` → `Actions` → `New repository secret`。名称填 `MirrorChyanUploadToken`，值填我们单独发给你的上传 Token。不能用用户 CDK 代替，也不要把 Token 写入代码、PR、日志或发给 AI。
 
 ### 已有 MIRRORCHYANUPLOADTOKEN，无法再创建 MirrorChyanUploadToken？
 
-GitHub 把 Secret 名称显示为大写，工作流里的 `secrets.MirrorChyanUploadToken` 可以正常读取。无需重复创建。编辑时看不到原值，点击 `Update secret` 会覆盖原值。
-
-### 同时发布多个 GUI，需要几个 RID？
-
-每个 GUI 有自己的 RID。比如同时发布 MXU 版和 MFAAvalonia 版，就需要两个 RID。同一个 GUI 的不同平台可以共用 RID。如果系统、架构和通道都相同，还要让客户端分别选中 ZIP 和 EXE，就需要分开。我们会在接入 PR 里标明。
+不用重复创建。GitHub 会把 Secret 名称显示成大写，工作流里的 `secrets.MirrorChyanUploadToken` 可以正常读取。只有更换密钥时才需要点 `Update secret`。
 
 ### Action 上传成功，但新架构未出现？
 
-- **客户端查不到版本**。用下面的 404 排查步骤核对请求。若参数匹配仍然报错，附上上传记录，请我们核查该平台的资源配置。
-- **官网缺少下载选项**。把项目页面和新架构的上传记录发给项目接入 QQ，我们会更新项目列表。
+用新架构的参数查一次版本。能查到新版，但官网下载页没列出这个架构？把项目页面和上传记录发给我们就好。如果接口返回 404，按下面的步骤排查。
 
 ## 版本检查与下载
 
 ### 返回 404（code 8001）怎么排查？
 
-服务器没找到符合请求条件的包。把客户端实际发出的参数和接入 PR、上传记录逐项对照。
+对照接入 PR 和最新的上传记录，检查客户端实际发出的请求。
 
-1. **RID 和版本**。是否使用了目标包的 RID？是否已有成功上传且可用的版本？
-2. **系统和架构**。上传时填了哪些 `os`、`arch`，请求时就传哪些。比如上传时只填了 `os=win`，请求时多传一个 `arch=x64` 就可能找不到包或拿到另一个包。
-3. **发布通道**。默认 `stable` 只查正式版。可以临时用 `cdk=&channel=alpha` 查询所有通道中最新的版本，确认是否只发了测试版。排查后恢复原通道。
+1. **资源 ID（RID）**。确认目标包已上传，客户端用的是这个包的 RID。比如同时发布 MXU 版和 MFAAvalonia 版时，两个 GUI 各有自己的 RID。
+2. **系统和架构**。`os` 和 `arch` 要和上传时一致。比如上传时只填了 `os=win`，请求时多传一个 `arch=x64` 就可能查不到包，或拿到另一个包。
+3. **发布通道**。默认的 `stable` 只查正式版。可以临时用 `cdk=&channel=alpha` 查询所有通道中的最新版本，排查后恢复原通道。
 
 使用通用 GUI 时，注意两个客户端对 `mirrorchyan_multiplatform` 的处理不同。
 
@@ -50,7 +27,7 @@ GitHub 把 Secret 名称显示为大写，工作流里的 `secrets.MirrorChyanUp
 | [MXU](https://github.com/MaaXYZ/MXU/blob/99714174dfc6fae4242690c1e90d78614d345dd5/src/services/updateService.ts#L296-L310) | 自动检测系统和架构，设成 `false` 也不会关闭这两个参数 |
 | [MFAAvalonia](https://github.com/MaaXYZ/MFAAvalonia/blob/0e49a2497178fa7e44d3a260a6583c3b9ee0196e/MFAAvalonia/Helper/Updates/VersionChecker.Versions.cs#L547-L566) | 检查项目资源时，设成 `true` 会同时发送系统和架构，否则都不发 |
 
-去掉平台参数后能查到旧版？项目以前可能只发一个通用包，后来才按平台分别发布。请以最新的上传记录为准。
+去掉平台参数后只能查到旧版？项目可能从通用包改成了分平台发布，请以最新的上传记录为准。
 
 ### `code == 0`，为什么没有 `url`？
 
