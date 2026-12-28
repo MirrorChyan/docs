@@ -1,37 +1,38 @@
 # Mirror 酱接入指南
 
-[Mirror 酱](https://mirrorchyan.com) 是面向开源应用的分发平台，提供高速下载、版本检查和增量更新。[MAA](https://mirrorchyan.com/zh/projects?rid=MAA)、[BetterGI](https://mirrorchyan.com/zh/projects?rid=BGI)、[三月七小助手](https://mirrorchyan.com/zh/projects?rid=March7thAssistant) 等[上百款应用](https://mirrorchyan.com/zh/projects)已经接入。
+「GitHub 下不动，有没有别的下载地址？」
 
-- **高速下载**。用户从 GitHub 下载安装包太慢或经常中断时，可以直接从 Mirror 酱的 CDN 下载。
-- **增量更新**。几百 MB 的资源包只改了几张图？有了[增量包](./Incremental.md)，用户只需下载改动的文件。
-- **自动同步**。你照常在 GitHub 发版，Mirror 酱会同步发布包和更新日志，不用再传一份。
-- **免费接入，收益共享**。用户自愿订阅加速服务，我们会把[部分订阅收入分给开发者](./FAQ.md#接入费用和合作方式如何确认)。
+[Mirror 酱](https://mirrorchyan.com) 为开源应用提供国内高速下载和增量更新。下次再收到这样的反馈，你可以直接把项目的下载页发给用户。
 
-原来的 GitHub 免费下载渠道可以照常保留。没有订阅码（CDK）的用户也能免费检查更新。
+MAA、BetterGI、三月七小助手等[上百款应用](https://mirrorchyan.com/zh/projects)已经接入。
+
+## 接入后有什么变化？
+
+- **第一次安装就能用。** 把下载页放在 README 或 Release 里，新用户就能按平台选择安装包，从 Mirror 酱的 CDN 高速下载。
+- **小改动也能轻松更新。** 几百 MB 的资源包只换了几张图？有了增量包，用户只需下载改动的文件。
+- **你照常在 GitHub 发版。** Mirror 酱会自动同步发布包和更新日志，不用再往网盘传一份，也不用每次发版都换下载链接。
+
+**开发者免费接入，还能获得订阅分成。** 用户可以继续从 GitHub 免费下载，也能免费检查更新。愿意为加速服务付费的用户可以订阅 Mirror 酱，我们会把部分订阅收入分给项目作者，补贴日常维护开销。
 
 ## 联系我们
 
-把 GitHub 仓库地址发给我们就好。**项目接入 QQ 1751971337**
+把 GitHub 仓库地址发给**项目接入 QQ 1751971337** 就好。持续维护的小众项目也欢迎来聊聊。
 
-我们会按你的发版方式配好自动上传，测试通过后给你提 PR。你[核对发布包、设置上传密钥并合并 PR](./QuickStart.md#收到接入-pr-后) 后，下次发版就能自动同步了。
+我们会根据你的发版方式配好自动上传，测试通过后给你提 PR。接入的项目都会上架官网，我们会把项目下载页发给你。
 
-接入后，项目都会[上架官网](./FAQ.md#接入后会自动加入官网项目列表吗)。想改项目简介、Logo 或下载选项，随时联系我们。
-
-下载或使用 CDK 时遇到问题？请加入**用户售后 QQ 群 995458883**。
+**已经收到 PR？** 跟着[快速开始](./QuickStart.md)核对发布包、设置上传密钥，再合并 PR 就可以了。
 
 ## 客户端需要改多少？
 
-| 你的项目 | 需要做什么 |
-| --- | --- |
-| 只想提供高速下载 | 把项目下载页链接放到 README 或 Release 即可，无需改客户端 |
-| 使用 MXU、MFAAvalonia 等已支持的 GUI | [核对配置，试一次更新](./QuickStart.md#通用-gui-项目)，无需另写更新器 |
-| 自己开发客户端 | [先查一次版本](./QuickStart.md#自研客户端)，在现有界面加上下载入口，再按需接入[自动安装](./Integration.md#下载与安装) |
+- **只想提供高速下载**，把项目下载页分享给用户就行，一行客户端代码也不用改。
+- **使用 MXU、MFAAvalonia**，我们会在 PR 里一起配好更新。用 GUI 自带的「检查更新」试一次就好。
+- **自己开发客户端**，可以先在「从 GitHub 下载」旁边加个「Mirror 酱下载」。[自研客户端集成指南](./Integration.md)里有可运行的示例，自动安装可以以后再做。
 
 ## 用 AI 助手接入
 
-收到 PR 后，把 PR 和 [Agent Skill](./.agents/skills/mirrorchyan-integration/SKILL.md) 的链接发给 Claude Code、Codex 等助手，告诉它你想加哪些功能。请勿提供上传 Token 或用户 CDK。
+把接入 PR 和 [Agent Skill](./.agents/skills/mirrorchyan-integration/SKILL.md) 发给 Claude Code、Codex 等助手，告诉它你想加哪些功能。请勿提供上传 Token 或用户订阅码（CDK）。
 
-也可以用下面的命令安装 Skill：
+也可以用下面的命令安装 Skill。
 
 ```bash
 npx skills add MirrorChyan/docs
@@ -39,4 +40,14 @@ npx skills add MirrorChyan/docs
 
 ## 开发参考
 
-[快速开始](./QuickStart.md) · [客户端集成](./Integration.md) · [完整 API](https://apifox.com/apidoc/shared-ffdc8453-597d-4ba6-bd3c-5e375c10c789/253583257e0) · [iOS 订阅源](./iOS.md) · [Git Pack 源码更新](./GitPack.md) · [来源统计](./Integration.md#来源统计) · [常见问题](./FAQ.md) · [错误代码表](./ErrorCode.md)
+| 你想做什么 | 参考文档 |
+| --- | --- |
+| 给压缩包做增量安装，处理删除和回滚 | [增量更新](./Incremental.md) |
+| 让用户在 AltStore 等工具里订阅应用 | [iOS 订阅源](./iOS.md) |
+| 更新用户电脑上的 Git 仓库 | [Git Pack 源码更新](./GitPack.md) |
+| 了解用户从哪个客户端或入口访问、付费 | [来源统计](./Integration.md#来源统计) |
+| 排查上传、选包或下载问题 | [常见问题](./FAQ.md) |
+| 根据接口返回的 `code` 提示用户 | [错误代码表](./ErrorCode.md) |
+| 查接口字段和请求格式 | [完整 API](https://apifox.com/apidoc/shared-ffdc8453-597d-4ba6-bd3c-5e375c10c789/253583257e0) |
+
+下载或使用 CDK 时遇到问题？请加入**用户售后 QQ 群 995458883**。

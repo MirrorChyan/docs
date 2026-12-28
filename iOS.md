@@ -1,7 +1,5 @@
 # iOS 订阅源
 
-[返回首页](./README.md) · [快速开始](./QuickStart.md)
-
 Mirror 酱为每个 iOS 应用提供独立的订阅源。AltStore、SideStore 和 Feather 都支持添加多个订阅源，你无需在应用里另写更新器。
 
 ## 如何提供订阅链接？

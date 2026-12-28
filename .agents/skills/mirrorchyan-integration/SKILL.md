@@ -23,7 +23,7 @@ description: 为应用接入或排查 Mirror 酱（MirrorChyan）更新。用于
 
 使用 [ProjectInterface V2](https://github.com/MaaXYZ/MaaFramework/blob/main/docs/zh_cn/3.3-ProjectInterfaceV2协议.md) 时，核对 `interface.json` 的 `mirrorchyan_rid`、`github` 和 GUI 实际读取的版本号，按 [Schema](https://github.com/MaaXYZ/MaaFramework/blob/main/tools/interface.schema.json) 校验。
 
-对照[各 GUI 的请求方式](https://github.com/MirrorChyan/docs/blob/main/QuickStart.md#通用-gui-项目)，检查实际发送的 `os`、`arch` 和上传时是否一致。MXU 自动检测平台。MFAAvalonia 检查项目资源时，`mirrorchyan_multiplatform` 为 `true` 会同时传系统和架构，否则都不传。如果 GUI 无法按上传时的参数请求更新，告知维护者具体差异，联系项目接入人员核对发布包。
+检查 GUI 实际发送的 `os`、`arch` 和上传时是否一致。MXU 自动检测系统和架构，`mirrorchyan_multiplatform` 设为 `false` 也会发送这两个参数。MFAAvalonia 检查项目资源时，设为 `true` 会同时传系统和架构，否则都不传。如果 GUI 无法按上传时的参数请求更新，告知维护者具体差异，联系项目接入人员核对发布包。
 
 ### 自研客户端
 
