@@ -26,7 +26,7 @@
 | 7002 | 403 | KEY_INVALID | CDK 无效，提示检查输入 |
 | 7003 | 403 | RESOURCE_QUOTA_EXHAUSTED | 今日下载次数已用完，停止自动重试，提示明日再试 |
 | 7004 | 403 | KEY_MISMATCHED | CDK 与资源不匹配，提示选择适用于该应用的 CDK |
-| 7005 | 403 | KEY_BLOCKED | CDK 已被封禁，请加入用户售后 QQ 群 995458883 |
+| 7005 | 403 | KEY_BLOCKED | CDK 已被封禁，请加入用户售后 QQ 群 810818104 |
 | 8001 | 404 | RESOURCE_NOT_FOUND | 没有匹配的包，对照上传记录核对 RID、`os`、`arch` 和 `channel` |
 | 8002 | 400 | INVALID_OS | 系统参数错误，检查 `os` |
 | 8003 | 400 | INVALID_ARCH | 架构参数错误，检查 `arch` |
