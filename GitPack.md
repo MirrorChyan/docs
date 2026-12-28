@@ -1,7 +1,5 @@
 # Git Pack 源码热更新接入
 
-[返回首页](./README.md) · [版本接口](./Integration.md#api-接口) · [普通增量更新](./Incremental.md)
-
 ## 我的项目需要这种方式吗？
 
 **你的更新器会在用户电脑上执行 `git fetch`，再切换到分支的最新提交吗？** 如果会，可以考虑 Git Pack。直接解压 ZIP 只会改工作区文件，HEAD 还停在旧提交上。用 Git Pack 导入对象后，更新器能像平时一样检出目标提交。
@@ -18,7 +16,7 @@
 
 ### 从 HEAD 计算当前版本
 
-读取 HEAD 的 **committer 时间**，按 UTC 格式化为 `YYYYMMDDHHmmss`。在源码仓库中运行以下 Python 示例：
+读取 HEAD 的 **committer 时间**，按 UTC 格式化为 `YYYYMMDDHHmmss`。在源码仓库中运行下面的 Python 示例就能得到本地版本号。
 
 ```python
 import subprocess
@@ -36,19 +34,26 @@ print(current_version)
 
 ### 请求最新版本
 
-复用[版本接口](./Integration.md#api-接口)和 CDK 设置，不传 `os`、`arch`。把下面的 `YOUR_PACK_RID` 和 `stable` 换成 PR 指定的源码 RID 和通道。`current_version` 填上一步算出的版本号，`YOUR_CDK` 换成用户填写的 CDK。
+把下面的 `YOUR_PACK_RID` 和 `stable` 换成 PR 指定的源码 RID 和通道。`current_version` 填上一步算出的版本号，不传 `os`、`arch`。先留空订阅码（CDK）查一次版本。
 
 ```http
-GET https://mirrorchyan.com/api/resources/YOUR_PACK_RID/latest?current_version=20261116083000&channel=stable&cdk=YOUR_CDK
+GET https://mirrorchyan.com/api/resources/YOUR_PACK_RID/latest?current_version=20261116083000&channel=stable&cdk=
 ```
 
-- 没有仓库、没有 HEAD 或需要完整快照时，省略或留空 `current_version`。未填写 CDK 时保留 `cdk=`。
-- **只判断 `version_name` 和本地版本是否相等**。如果上游回退了分支，服务器返回的时间戳可能更早，客户端仍应允许更新到该提交。
+- 没有仓库、没有 HEAD 或需要完整快照时，省略或留空 `current_version`。用户填了 CDK 就通过查询参数 `cdk` 传入，未填写时保留 `cdk=`。不要记录 CDK、完整请求地址或下载链接。
+- 只有 HTTP 2xx 且 `code == 0` 时才读取 `data`。请求失败时保留原 Git 源。`7001` 和 `7002` 分别表示 CDK 过期和无效，`8001` 则要核对源码 RID、通道和上传记录。
+- **只判断 `data.version_name` 和本地版本是否相等**。如果上游回退了分支，服务器返回的时间戳可能更早，客户端仍应允许更新到该提交。
 - 需要更新但没有 `url` 时，提示填写 CDK 或使用原 Git 源。手动和自动检查应遵循同一更新源设置，切换来源时告知用户。
 
 ## 下载包里有什么？
 
-完整快照和增量快照都返回 `update_type=pack`。按[下载与校验步骤](./Integration.md#下载与安装)取得 ZIP，[安全解压](./Incremental.md#路径与数据保护)到临时目录。包内有一对 `.pack`、`.idx` 文件和 `meta.json`：
+完整快照和增量快照都返回 `update_type=pack`。确认包类型后再下载。
+
+1. 用 `data.url` 单连接下载 ZIP，允许重定向，关闭多线程和分片。检查 HTTP 状态，遇到 JSON 错误响应就停止。链接过期时重新检查更新，后续步骤使用新响应的字段。
+2. 计算 ZIP 的 SHA-256，与同一响应里的 `data.sha256` 比对。校验值缺失或不匹配时停止，不要导入对象。
+3. 解压到临时目录。写入每个条目前检查路径和链接，拒绝绝对路径、`..` 路径段、Windows 盘符和 UNC 路径。确保解析和实际写入的位置都在临时目录内。
+
+解压后可以看到一对 `.pack`、`.idx` 文件和 `meta.json`。下面是完整快照的例子。
 
 ```json
 {
@@ -82,4 +87,4 @@ GET https://mirrorchyan.com/api/resources/YOUR_PACK_RID/latest?current_version=2
 - [ ] 缺少父提交时可正常检出和启动。需要连续更新记录时另行保存，浅历史可能缺少中间提交。
 - [ ] 遇到运行时不兼容、本地修改、下载损坏或检出中断，仍能保留或恢复可用版本。
 - [ ] 如果依赖子模块、Git LFS 文件或仓库外的资源，确认客户端能单独获取这些内容。
-- [ ] CDK 和网络异常按[错误代码表](./ErrorCode.md)处理，用户能看出实际更新源。
+- [ ] CDK 无效或断网时能提示原因，用户能看出实际更新源，也能切回原 Git 源。
