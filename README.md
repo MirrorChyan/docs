@@ -63,5 +63,3 @@
 | 查接口字段和请求格式 | [完整 API](https://apifox.com/apidoc/shared-ffdc8453-597d-4ba6-bd3c-5e375c10c789/253583257e0) |
 
 <a name="用-ai-助手接入"></a>想用 Claude Code、Codex 等 AI 助手接入？把接入 PR 和 [Agent Skill](./.agents/skills/mirrorchyan-integration/SKILL.md) 发给助手，或用 `npx skills add MirrorChyan/docs` 安装 Skill。请勿提供上传 Token 或用户订阅码（CDK）。
-
-下载或使用 CDK 时遇到问题？请加入**用户售后 QQ 群 810818104**。
